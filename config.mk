@@ -9,3 +9,6 @@ PRODUCT_SOONG_NAMESPACES += \
 
 SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += \
     vendor/bmobile/workingspace/sepolicy/private
+
+# Branding Studio ROM apps page: drop unchecked packages from this makefile's list.
+-include vendor/branding/filter-packages.mk
