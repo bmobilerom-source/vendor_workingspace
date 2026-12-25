@@ -66,6 +66,7 @@ class SessionService : Hilt_SessionService() {
 
     private var dndEnabledByUs = false
     private var previousDndFilter = NotificationManager.INTERRUPTION_FILTER_ALL
+    private var previousDndPolicy: NotificationManager.Policy? = null
 
     @SuppressLint("WrongConstant")
     override fun onCreate() {
@@ -171,6 +172,16 @@ class SessionService : Hilt_SessionService() {
         if (currentFilter == NotificationManager.INTERRUPTION_FILTER_ALL ||
             currentFilter == NotificationManager.INTERRUPTION_FILTER_UNKNOWN) {
             previousDndFilter = currentFilter
+            previousDndPolicy = nm.notificationPolicy
+            val policy = nm.notificationPolicy
+            nm.notificationPolicy = NotificationManager.Policy(
+                policy.priorityCategories
+                    or NotificationManager.Policy.PRIORITY_CATEGORY_CALLS
+                    or NotificationManager.Policy.PRIORITY_CATEGORY_REPEAT_CALLERS,
+                NotificationManager.Policy.PRIORITY_SENDERS_ANY,
+                policy.priorityMessageSenders,
+                policy.suppressedVisualEffects
+            )
             nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY)
             dndEnabledByUs = true
         }
@@ -180,6 +191,8 @@ class SessionService : Hilt_SessionService() {
         if (!dndEnabledByUs) return
         dndEnabledByUs = false
         val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        previousDndPolicy?.let { nm.notificationPolicy = it }
+        previousDndPolicy = null
         nm.setInterruptionFilter(previousDndFilter)
     }
 

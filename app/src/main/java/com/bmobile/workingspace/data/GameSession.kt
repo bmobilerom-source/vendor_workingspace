@@ -53,7 +53,9 @@ class GameSession @Inject constructor(
             .apply()
 
     fun register(sessionName: String) {
-        if (state?.packageName != sessionName) unregister()
+        // Always restore a leftover crash session first so we never persist silent
+        // as the "original" ringer mode.
+        unregister()
 
         state = SessionState(
             packageName = sessionName,
@@ -72,7 +74,14 @@ class GameSession @Inject constructor(
             systemSettings.threeScreenshot = 0
         }
         if (appSettings.ringerMode != 3) {
-            audioManager.ringerModeInternal = appSettings.ringerMode
+            // Silent during a game is how incoming calls get missed. Vibrate at least.
+            val requested = appSettings.ringerMode
+            audioManager.ringerModeInternal =
+                if (requested == AudioManager.RINGER_MODE_SILENT) {
+                    AudioManager.RINGER_MODE_VIBRATE
+                } else {
+                    requested
+                }
         }
     }
 
